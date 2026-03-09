@@ -1685,7 +1685,7 @@ img.hdr-effect {
 /* Scrolling track */
 .testimonials-track {
     display: flex;
-    align-items: stretch; /* Cards perfectly uniform in height */
+    align-items: center; /* Center cards vertically */
     width: max-content;
     animation: testimonial-marquee 42s linear infinite;
     will-change: transform;
@@ -1716,14 +1716,12 @@ img.hdr-effect {
     gap: 1.2rem;
     position: relative;
     transition:
-        transform 0.4s cubic-bezier(0.25, 1, 0.5, 1),
         border-color 0.4s ease,
         box-shadow 0.4s ease;
     transform-style: preserve-3d;
 }
 
 .testimonial-card:hover {
-    transform: translateY(-8px);
     border-color: rgba(212, 175, 55, 0.35);
     box-shadow:
         0 20px 50px rgba(0, 0, 0, 0.4),

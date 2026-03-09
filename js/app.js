@@ -664,24 +664,29 @@ if (document.querySelector('.testimonials-section')) {
         }
     });
 
-    // 3D tilt on individual card mouse-move + fast ONE-TIME entry spin
+    // 3D tilt + lift + fast ONE-TIME entry spin
     allCards.forEach(card => {
         card.addEventListener('mouseenter', () => {
-            // Only perform the 360 spin once per card
+            // GSAP lift + glow (Replacing CSS hover)
+            gsap.to(card, {
+                y: -10,
+                borderColor: 'rgba(212, 175, 55, 0.4)',
+                boxShadow: '0 25px 60px rgba(0,0,0,0.5), 0 0 40px rgba(212, 175, 55, 0.1)',
+                duration: 0.5,
+                ease: 'power2.out'
+            });
+
+            // One-time 360 spin logic
             if (card.dataset.hasSpun) return;
             
-            // Set flags: one for "currently spinning", one for "already spun"
             card.dataset.isFlipping = "true";
             card.dataset.hasSpun = "true";
             
-            // Fast one-time 360-degree rotation flip (left to right)
             gsap.fromTo(card, 
-                { rotateY: -360, scale: 0.95, opacity: 0.7 },
+                { rotateY: -360 },
                 { 
                     rotateY: 0, 
-                    scale: 1, 
-                    opacity: 1,
-                    duration: 0.8, 
+                    duration: 0.9, 
                     ease: "back.out(1.2)",
                     overwrite: 'auto',
                     onComplete: () => {
@@ -692,17 +697,18 @@ if (document.querySelector('.testimonials-section')) {
         });
 
         card.addEventListener('mousemove', (e) => {
-            if (card.dataset.isFlipping === "true") return; // Wait until spin finishes
+            if (card.dataset.isFlipping === "true") return;
 
             const rect = card.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
-            const y = ((e.clientY - rect.top)  / rect.height - 0.5) * 10;
+            const x = ((e.clientX - rect.left) / rect.width - 0.5) * 16;
+            const y = ((e.clientY - rect.top)  / rect.height - 0.5) * 12;
+            
             gsap.to(card, {
                 rotateY: x,
                 rotateX: -y,
-                duration: 0.45,
+                duration: 0.5,
                 ease: 'power2.out',
-                transformPerspective: 900,
+                transformPerspective: 1000,
                 overwrite: 'auto'
             });
         });
@@ -710,11 +716,13 @@ if (document.querySelector('.testimonials-section')) {
         card.addEventListener('mouseleave', () => {
             delete card.dataset.isFlipping;
             gsap.to(card, {
-                rotateY: 0, rotateX: 0,
-                duration: 0.8,
+                rotateY: 0, rotateX: 0, y: 0,
+                borderColor: 'rgba(212, 175, 55, 0.1)',
+                boxShadow: 'none',
+                duration: 0.7,
                 ease: 'power3.out',
                 overwrite: 'auto',
-                onComplete: () => gsap.set(card, { clearProps: 'transform,opacity' })
+                onComplete: () => gsap.set(card, { clearProps: 'transform,y,opacity,boxShadow,borderColor' })
             });
         });
     });
@@ -722,15 +730,13 @@ if (document.querySelector('.testimonials-section')) {
     // Reset spin memory when card loops out of view
     const cardMemoryObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            // If the card has completely exited the visible track area...
             if (!entry.isIntersecting) {
-                // ...wipe its memory so it spins again next time it loops around
                 delete entry.target.dataset.hasSpun;
             }
         });
     }, {
         root: document.querySelector('.testimonials-track-wrapper'),
-        threshold: 0 // Trigger as soon as 1px is visible/hidden
+        threshold: 0
     });
 
     allCards.forEach(card => cardMemoryObserver.observe(card));
